@@ -1,4 +1,4 @@
-from .views import RegisterView, LoginView, ProfileView, LogoutView, ChangePasswordView, UpdateProfileView, AgentStatusView
+from .views import RegisterView, LoginView, ProfileView, LogoutView, ChangePasswordView, UpdateProfileView, AgentStatusView, TotalPropertyView
 from .views import VerifyOTPView, GoogleLoginView, ResendOTPView, ResetPassword, VerifyTokenView, Agent
 from rest_framework_simplejwt.views import TokenRefreshView
 from django.urls import path
@@ -22,4 +22,5 @@ urlpatterns = [
     path('verify-token/', VerifyTokenView.as_view(), name='verify-token'),
     path('get-agents/', Agent.as_view(), name='agents'),
     path('check-agent/', AgentStatusView.as_view(), name='agents'),
+    path('total-properties/<int:agent_id>/', TotalPropertyView.as_view(), name='total-properties'),
 ]

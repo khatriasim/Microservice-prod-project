@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package estatehub.property.v1;
+
+service PropertyService{
+    rpc GetAgentPropertyCount(GetAgentPropertyCountRequest)
+      returns (GetAgentPropertyCountResponse);
+}
+
+message GetAgentPropertyCountRequest {
+  int64 agent_id = 1;
+}
+
+message GetAgentPropertyCountResponse{
+    int64 agent_id = 1;
+    int32 total_properties = 2;
+}

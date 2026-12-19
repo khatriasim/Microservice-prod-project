@@ -18,30 +18,9 @@ services:
     networks:
       - microservices-network
 
-  # property-service:
-  #   build: ./property-service
-  #   ports:
-  #     - "8000:8000"
-  #   environment:
-  #     - DATABASE_URL=postgresql://fastapi_user:password123@property-db:5432/fastapi_db
-  #     - KAFKA_BROKER=kafka:9092
-  #     - REDIS_URL=redis://redis-property:6379
-  #     - JWT_SECRET=09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7 
-  #   depends_on:
-  #     - property-db
-  #     - kafka
-  #     - redis-property
-  #   networks:
-  #     - microservices-network
-  #   labels:
-  #     - "traefik.enable=true"
-  #     - "traefik.http.routers.property.rule=PathPrefix(`/graphql`)"
-  #     - "traefik.http.routers.property.middlewares=property-ratelimit"
-  #     - "traefik.http.middlewares.property-ratelimit.ratelimit.average=20"
-  #     - "traefik.http.middlewares.property-ratelimit.ratelimit.burst=40"
-  #     - "traefik.http.services.property.loadbalancer.server.port=8000"
   property-service:
     build: ./property-service
+    image: estatehub-property:latest
     ports:
       - "8000:8000"
     environment:
@@ -93,26 +72,6 @@ services:
     networks:
       - microservices-network
 
-  # notification-service:
-  #   build: ./notification-service
-  #   ports:
-  #     - "8001:8000"
-  #   environment:
-  #     - KAFKA_BROKER=kafka:9092
-  #     - REDIS_URL=redis://redis-notification:6379
-  #     - CELERY_BROKER_URL=redis://redis-notification:6379
-  #     - DATABASE_URL=postgresql://django_user:password123@notification-db:5432/django_db
-  #     - JWT_SECRET=09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7 
-  #   depends_on:
-  #     - kafka
-  #     - notification-db
-  #     - redis-notification
-  #   networks:
-  #     - microservices-network
-  #   labels:
-  #     - "traefik.http.routers.notification.rule=PathPrefix(`/api`)"
-  #     - "traefik.http.services.notification.loadbalancer.server.port=8001"
-
   notification-service:
     build: ./notification-service
     image: estatehub-notification:latest
@@ -121,6 +80,7 @@ services:
       - "8001:8000"
     environment:
       - KAFKA_BROKER=kafka:9092
+      - PROPERTY_GRPC_SERVER=property-grpc-server:50052
       - PYTHONPATH=/app:/app/generated
       - REDIS_URL=redis://redis-notification:6379
       - CELERY_BROKER_URL=redis://redis-notification:6379
@@ -171,6 +131,23 @@ services:
       - PYTHONPATH=/app:/app/generated
     depends_on:
       - notification-db
+    networks:
+      - microservices-network
+  
+  property-grpc-server:
+    image: estatehub-property:latest
+    pull_policy: never
+    command: python -m app.grpc_server.server
+    restart: unless-stopped
+
+    environment:
+      - PYTHONPATH=/app:/app/generated
+      - GRPC_PORT=50052
+      - DATABASE_URL=postgresql://fastapi_user:password123@property-db:5432/fastapi_db
+
+    depends_on:
+      - property-db
+
     networks:
       - microservices-network
   kafka-consumer:

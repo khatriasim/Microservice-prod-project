@@ -421,3 +421,27 @@ class Agent(APIView):
             {"name": profile.user.username, "email": profile.user.email}
             for profile in profiles
         ])
+
+from grpc_client.property_client import get_property_grpc_client
+
+class TotalPropertyView(APIView):
+
+    def get(self, request, agent_id):
+
+        try:
+            client = get_property_grpc_client()
+
+            response = client.get_agent_property_count(
+                agent_id
+            )
+
+            return Response({
+                "agent_id": response.agent_id,
+                "total_properties": response.total_properties
+            })
+
+        except Exception as e:
+            return Response(
+                {"error": "Unable to retrieve property count"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )

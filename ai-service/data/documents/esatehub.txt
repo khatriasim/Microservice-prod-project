@@ -1,0 +1,8 @@
+EstateHub is a real estate platform.
+
+Users can browse properties, search for properties by city,
+view property details, and book properties.
+
+Agents can create and manage property listings.
+
+The platform provides notifications to users about important activities.

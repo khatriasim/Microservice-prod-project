@@ -110,7 +110,10 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'mysite.wsgi.application'
-
+PROPERTY_GRPC_SERVER = os.getenv(
+    "PROPERTY_GRPC_SERVER",
+    "property-grpc-server:50052"
+)
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
